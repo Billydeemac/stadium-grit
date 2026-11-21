@@ -13,10 +13,10 @@ import { Cursor } from "@/components/Cursor";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Morgan Wallen | Still The Problem 2026 Tour Tickets" },
-      { name: "description", content: "Experience Morgan Wallen live. Get tickets for the Still The Problem 2026 Stadium Tour. Exclusive VIP packages and field access available." },
-      { property: "og:title", content: "Morgan Wallen | Still The Problem 2026 Tour" },
-      { property: "og:description", content: "Stadium-sized country. 35 cities. Field-access VIP tiers now open." },
+      { title: "Morgan Wallen | Last Time I Checked Tour 2027 Tickets" },
+      { name: "description", content: "Experience Morgan Wallen live. Get tickets for the 2027 Last Time I Checked Stadium Tour — 14 nights, 7 cities, kicking off June 11 in Tampa. VIP tiers available." },
+      { property: "og:title", content: "Morgan Wallen | Last Time I Checked Tour 2027" },
+      { property: "og:description", content: "14 stadium nights. 7 cities. With Cole Swindell, Stella Lefty, HARDY, Thomas Rhett and Brooks & Dunn." },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "/og-image.jpg" },
       { name: "twitter:card", content: "summary_large_image" },

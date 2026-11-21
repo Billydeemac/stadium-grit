@@ -24,17 +24,17 @@ import kit from "@/assets/merch-kit.jpg";
 import laminate from "@/assets/merch-laminate.jpg";
 
 const ITEMS = [
-  { name: "Still The Problem Trucker", price: "$45", tag: "LIMITED", img: hat },
-  { name: "Still The Problem Tour Tee", price: "$60", tag: "NEW", img: tee },
+  { name: "Last Time I Checked Trucker", price: "$45", tag: "LIMITED", img: hat },
+  { name: "Last Time I Checked Tour Tee", price: "$60", tag: "NEW", img: tee },
   { name: "MW Distressed Hoodie", price: "$95", tag: "", img: hoodie },
   { name: "7 Summers Whiskey Glass", price: "$32", tag: "PAIR", img: glass },
-  { name: "Still The Problem Tour Vinyl", price: "$48", tag: "GOLD", img: vinyl },
-  { name: "Wallen Field Jersey", price: "$120", tag: "VIP ONLY", img: jersey },
+  { name: "Last Time I Checked Tour Vinyl", price: "$48", tag: "GOLD", img: vinyl },
+  { name: "Last Time I Checked Field Jersey", price: "$120", tag: "VIP ONLY", img: jersey },
   { name: "Sleeveless 'Pit' Flannel", price: "$65", tag: "PIT", img: flannel },
   { name: "Workwear Canvas Vest", price: "$120", tag: "HEAVY", img: vest },
   { name: "Graphic Bandana Set", price: "$28", tag: "SET", img: bandana },
   { name: "Leather Flask", price: "$40", tag: "", img: flask },
-  { name: "Numbered Tour Poster", price: "$75", tag: "NUMBERED", img: poster },
+  { name: "Numbered 2027 Tour Poster", price: "$75", tag: "NUMBERED", img: poster },
   { name: "Camo 'Mullet' Beanie", price: "$38", tag: "CAMO", img: beanie },
   { name: "Leather-Wrapped Flask", price: "$55", tag: "", img: leatherflask },
   { name: "Embossed Metal License Plate", price: "$35", tag: "", img: plate },
@@ -43,7 +43,7 @@ const ITEMS = [
   { name: "Stadium Warm-Up Jacket", price: "$140", tag: "NEW", img: jacket },
   { name: "Distressed 'MW' Baseball Cap", price: "$42", tag: "", img: cap },
   { name: "Leather Baseball Glove", price: "$110", tag: "LIMITED", img: glove },
-  { name: "City-Specific 'Lineup' Pennant", price: "$32", tag: "PER CITY", img: pennant },
+  { name: "2027 City 'Lineup' Pennant", price: "$32", tag: "PER CITY", img: pennant },
   { name: "'The Pit' Survival Kit", price: "$48", tag: "GA NIGHTS", img: kit },
   { name: "Commemorative Tour Laminate", price: "$55", tag: "REPLICA", img: laminate },
 ];

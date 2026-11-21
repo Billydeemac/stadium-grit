@@ -1,19 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { TOUR_SHOWS } from "@/lib/tour";
 import heroImg from "@/assets/hero-stadium.jpg";
 
-// Tour dates (kept in sync with TheLineup). ISO with -04:00 (ET).
-const TOUR_DATES: { iso: string; city: string; venue: string }[] = [
-  { iso: "2026-04-17T20:00:00-04:00", city: "Knoxville, TN", venue: "Neyland Stadium" },
-  { iso: "2026-04-24T20:00:00-04:00", city: "East Rutherford, NJ", venue: "MetLife Stadium" },
-  { iso: "2026-05-02T20:00:00-07:00", city: "Inglewood, CA", venue: "SoFi Stadium" },
-  { iso: "2026-05-09T20:00:00-05:00", city: "Nashville, TN", venue: "Nissan Stadium" },
-  { iso: "2026-05-16T20:00:00-05:00", city: "Arlington, TX", venue: "AT&T Stadium" },
-  { iso: "2026-05-23T20:00:00-04:00", city: "Atlanta, GA", venue: "Mercedes-Benz Stadium" },
-  { iso: "2026-06-06T20:00:00-05:00", city: "Chicago, IL", venue: "Soldier Field" },
-  { iso: "2026-06-13T20:00:00-06:00", city: "Denver, CO", venue: "Empower Field" },
-  { iso: "2026-06-27T20:00:00-07:00", city: "Seattle, WA", venue: "Lumen Field" },
-  { iso: "2026-07-11T20:00:00-04:00", city: "Foxborough, MA", venue: "Gillette Stadium" },
-];
+const TOUR_DATES = TOUR_SHOWS.map((s) => ({ iso: s.iso, city: `${s.city}, ${s.state}`, venue: s.venue }));
 
 function useCountdown(target: Date) {
   const [now, setNow] = useState(() => new Date());
@@ -68,7 +57,7 @@ export function Hero({ onClaim }: { onClaim: () => void }) {
           <div className="size-8 border-2 border-caution flex items-center justify-center">
             <span className="text-caution text-xs font-black">MW</span>
           </div>
-          <span className="label text-dust">MORGAN · WALLEN · MMXXVI</span>
+          <span className="label text-dust">MORGAN · WALLEN · MMXXVII</span>
         </div>
         <nav className="hidden md:flex gap-8 label text-dust/80">
           <a href="#lineup" className="hover:text-caution">Lineup</a>
@@ -86,13 +75,13 @@ export function Hero({ onClaim }: { onClaim: () => void }) {
       <div className="relative z-10 flex flex-col justify-end min-h-[calc(100vh-100px)] px-6 md:px-12 pb-16">
         <div className="label text-caution mb-6 flex items-center gap-3">
           <span className="h-px w-12 bg-caution" />
-          EST. 2026 · TENNESSEE WHISKEY TOUR
+          EST. 2027 · TAMPA KICK-OFF · JUNE 11
         </div>
 
         <h1 className="display text-dust text-[18vw] md:text-[14vw] leading-[0.78]">
-          <span className="block">STILL</span>
-          <span className="block outlined-text">THE</span>
-          <span className="block">PROBLEM</span>
+          <span className="block">LAST TIME</span>
+          <span className="block outlined-text">I</span>
+          <span className="block">CHECKED</span>
         </h1>
 
         <div className="mt-10 grid md:grid-cols-2 gap-8 items-end">
@@ -138,7 +127,7 @@ export function Hero({ onClaim }: { onClaim: () => void }) {
         <div className="flex animate-ticker whitespace-nowrap">
           {Array.from({ length: 2 }).map((_, i) => (
             <div key={i} className="flex shrink-0 items-center label text-dust gap-8 pr-8">
-              {["35 STADIUMS", "✦", "1.2 MILLION TICKETS", "✦", "ONE WHISKEY-SOAKED YEAR", "✦", "BROADCASTED LIVE FROM TN", "✦", "FIELD ACCESS NOW OPEN", "✦"].map((t, j) => (
+              {["14 STADIUM NIGHTS", "✦", "7 CITIES", "✦", "W/ COLE SWINDELL + STELLA LEFTY", "✦", "SPECIAL GUESTS HARDY · THOMAS RHETT · BROOKS & DUNN", "✦", "TICKETS ON SALE NOW", "✦"].map((t, j) => (
                 <span key={j} className={t === "✦" ? "text-caution" : ""}>{t}</span>
               ))}
             </div>

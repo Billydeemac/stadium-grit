@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
+import { TOUR_CITIES } from "@/lib/tour";
 
-const CITIES = [
-  "KNOXVILLE, TN", "EAST RUTHERFORD, NJ", "ARLINGTON, TX", "ATLANTA, GA",
-  "CHICAGO, IL", "DENVER, CO", "SEATTLE, WA", "FOXBOROUGH, MA",
-];
+const CITIES = TOUR_CITIES;
 
 type Tier = { name: string; sub: string; price: number; perks: string[]; featured?: boolean };
 const TIERS: Tier[] = [
@@ -11,7 +9,7 @@ const TIERS: Tier[] = [
   { name: "Long Night VIP", sub: "Tier II", price: 550, perks: ["Pit access", "Early entry", "Hat + merch bundle"] },
   { name: "Broad Shoulders Lounge", sub: "Tier III", price: 950, perks: ["Premium viewing deck", "Open whiskey bar", "Private restrooms"] },
   { name: "The Starting Lineup", sub: "Tier IV", price: 2000, perks: ["On-stage viewing (3 songs)", "Backstage tour", "Signed jersey"] },
-  { name: "The Fan Card", sub: "All-Access Season Pass · Tier V", price: 5000, featured: true, perks: ["Free entry to ALL 2026 tour stops", "Front row at any show you choose", "Personal meet & greet (every city)", "Whiskey tasting with the band", "Custom signed acoustic guitar", "Annual signed merch drop", "Priority pit + on-stage viewing (3 songs)", "Backstage tour & soundcheck access", "Exclusive fan-only livestreams", "Early ticket windows for future tours", "20% off all merch & vault items", "Birthday voice note from Morgan", "Members-only Discord + app badge", "Concierge text line for travel & lodging"] },
+  { name: "The Fan Card", sub: "All-Access Season Pass · Tier V", price: 5000, featured: true, perks: ["Free entry to ALL 2027 tour stops", "Front row at any show you choose", "Personal meet & greet (every city)", "Whiskey tasting with the band", "Custom signed acoustic guitar", "Annual signed merch drop", "Priority pit + on-stage viewing (3 songs)", "Backstage tour & soundcheck access", "Exclusive fan-only livestreams", "Early ticket windows for future tours", "20% off all merch & vault items", "Birthday voice note from Morgan", "Members-only Discord + app badge", "Concierge text line for travel & lodging"] },
 ];
 
 export function TicketModal({
@@ -47,7 +45,7 @@ export function TicketModal({
       tier: tier.name,
       price: String(tier.price),
       city: city ?? "",
-      tour: "STILL_THE_PROBLEM_2026",
+      tour: "LAST_TIME_I_CHECKED_2027",
     });
     window.location.href = `/ticket-checkout.html?${params.toString()}`;
   };

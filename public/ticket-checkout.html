@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Morgan Wallen — Still The Problem Tour 2026 · Checkout</title>
+    <title>Morgan Wallen — Last Time I Checked Tour 2027 · Checkout</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -314,7 +314,7 @@
 ════════════════════════════════════════════════════ -->
 <div class="page active" id="page-details">
     <div class="form-card">
-        <div class="badge-top" id="details-badge">🏁 Still The Problem Tour 2026 🏁</div>
+        <div class="badge-top" id="details-badge">🏁 Last Time I Checked Tour 2027 🏁</div>
         <h2 id="details-heading">Fan Registration</h2>
         <p class="form-sub">
             <span id="details-mode-label">You selected:</span>
@@ -407,8 +407,8 @@
         <p id="agent-sub">Our Wallen Crew concierge team will guide you through the final verification and payment steps to lock in your tickets.</p>
         <div class="ticket-summary">
             <h4 id="agent-order-title">Your Order</h4>
-            <div class="row" id="agent-row-event"><span id="agent-row-event-key">Event</span><strong id="agent-row-event-val">Still The Problem Tour</strong></div>
-            <div class="row" id="agent-row-date"><span>Date</span><strong>2026 Stadium Tour</strong></div>
+            <div class="row" id="agent-row-event"><span id="agent-row-event-key">Event</span><strong id="agent-row-event-val">Last Time I Checked Tour</strong></div>
+            <div class="row" id="agent-row-date"><span>Date</span><strong>2027 Stadium Tour</strong></div>
             <div class="row"><span id="agent-item-key">Ticket</span><strong id="agent-ticket-label">Pit Pass</strong></div>
             <div class="row"><span>Unit Price</span><strong id="agent-ticket-price">$250</strong></div>
             <div class="row"><span>Qty</span><strong id="agent-qty">1</strong></div>
@@ -431,7 +431,7 @@
     <h1 id="confirm-heading">You're Booked!</h1>
     <p class="conf-msg">
         Your <strong id="confirm-ticket">ticket</strong> for the
-        <strong id="confirm-event-label">Morgan Wallen — Still The Problem Tour</strong> is confirmed.
+        <strong id="confirm-event-label">Morgan Wallen — Last Time I Checked Tour</strong> is confirmed.
     </p>
     <p style="color:#888; font-size:0.9rem;">
         A confirmation receipt will be sent to <span id="confirm-email">your email</span>.
@@ -567,7 +567,7 @@ let merchInfo    = null;
             city: city || ''
         };
         if (city) {
-            document.getElementById('agent-row-event-val').textContent = 'Still The Problem — ' + city;
+            document.getElementById('agent-row-event-val').textContent = 'Last Time I Checked — ' + city;
         }
     }
 
@@ -690,7 +690,7 @@ function sendIntroSequence() {
     } else {
         introText =
             'Hey 🎸 I\'m ' + name + ' and I\'m here to lock in ' + qty + ' × ' + label + ' (total $' + total + ') ' +
-            'for the Still The Problem Tour' + (city ? ' — ' + city : '') + '.\n\n' +
+            'for the Last Time I Checked Tour' + (city ? ' — ' + city : '') + '.\n\n' +
             '📧 ' + email + '\n📱 ' + phone + '\n' +
             qtyLine + '\n' +
             '🥃 Favorite Track: "' + favSong + '"\n' +

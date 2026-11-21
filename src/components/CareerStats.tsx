@@ -47,7 +47,7 @@ export function CareerStats() {
           <div className="label text-caution mb-3">SECTION 05 — THE SCORECARD</div>
           <h2 className="display text-dust text-6xl md:text-8xl">Career Stats</h2>
         </div>
-        <div className="label text-dust/50">Updated · Q1 · 2026</div>
+        <div className="label text-dust/50">Updated · NOV · 2026</div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">

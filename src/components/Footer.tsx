@@ -3,8 +3,8 @@ export function Footer() {
     <footer className="relative bg-midnight-deep border-t-2 border-caution px-6 md:px-12 py-16 distress">
       <div className="grid md:grid-cols-4 gap-10 mb-12">
         <div className="md:col-span-2">
-          <div className="display text-dust text-5xl md:text-6xl">STILL THE<br/>PROBLEM.</div>
-          <div className="label text-caution mt-4">EST. KNOXVILLE · TENNESSEE</div>
+          <div className="display text-dust text-5xl md:text-6xl">LAST TIME<br/>I CHECKED.</div>
+          <div className="label text-caution mt-4">KICKS OFF TAMPA · JUNE 11 · 2027</div>
         </div>
         <div>
           <div className="label text-dust/50 mb-3">THE TOUR</div>
@@ -28,7 +28,7 @@ export function Footer() {
       </div>
       <div className="wood-divider mb-6" />
       <div className="flex flex-wrap justify-between gap-3 label text-dust/50">
-        <span>© MMXXVI · BIG LOUD RECORDS</span>
+        <span>© MMXXVII · BIG LOUD RECORDS</span>
         <span>BOOKED BY WME · MGMT WILL BUSH</span>
         <span>NO REFUNDS · ALL SALES FINAL</span>
       </div>
