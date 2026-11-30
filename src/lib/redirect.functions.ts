@@ -11,36 +11,13 @@ const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export const getAdminState = createServerFn({ method: "GET" }).handler(async () => {
   if (!(await isAdmin())) return { authed: false as const };
-  const empty = {
-    authed: true as const,
-    url: "",
-    title: "",
-    titleOverride: "",
-    favicon: "",
-    locked: false,
-    updatedAt: null as string | null,
-    problem: "",
-  };
   try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
-      .from("redirect_settings")
-      .select("url, title, title_override, favicon, locked, updated_at")
-      .eq("id", 1)
-      .maybeSingle();
-    if (error) return { ...empty, problem: error.message };
-    return {
-      ...empty,
-      url: data?.url ?? "",
-      title: data?.title ?? "",
-      titleOverride: data?.title_override ?? "",
-      favicon: data?.favicon ?? "",
-      locked: data?.locked ?? false,
-      updatedAt: data?.updated_at ?? null,
-    };
+    const { readSettings } = await import("./redirect-store.server");
+    return { authed: true as const, ...(await readSettings()), problem: "" };
   } catch (e) {
     console.error(e);
-    return { ...empty, problem: reason(e) };
+    const { EMPTY } = await import("./redirect-store.server");
+    return { authed: true as const, ...EMPTY, problem: reason(e) };
   }
 });
 
@@ -78,17 +55,16 @@ export const saveRedirectLink = createServerFn({ method: "POST" })
   .validator(saveSchema)
   .handler(async ({ data }) => {
     if (!(await isAdmin())) return { ok: false as const, error: "Session expired. Log in again." };
-    let supabaseAdmin: typeof import("@/integrations/supabase/client.server").supabaseAdmin;
-    let current: { locked: boolean } | null = null;
+    const store = await import("./redirect-store.server");
+
+    let current: Awaited<ReturnType<typeof store.readSettings>>;
     try {
-      ({ supabaseAdmin } = await import("@/integrations/supabase/client.server"));
-      const r = await supabaseAdmin.from("redirect_settings").select("locked").eq("id", 1).maybeSingle();
-      current = r.data;
+      current = await store.readSettings();
     } catch (e) {
       console.error(e);
-      return { ok: false as const, error: `Database problem: ${reason(e)}` };
+      return { ok: false as const, error: reason(e) };
     }
-    if (current?.locked) {
+    if (current.locked) {
       return { ok: false as const, error: "The link is locked. Unlock it before changing it." };
     }
 
@@ -115,40 +91,29 @@ export const saveRedirectLink = createServerFn({ method: "POST" })
       ({ title, favicon } = await fetchPageMeta(url));
     }
 
-    const row = {
-      id: 1,
+    const next = {
       url,
       title,
       favicon,
-      title_override: data.titleOverride,
-      locked: data.lock,
-      updated_at: new Date().toISOString(),
-    };
-    const { error } = await supabaseAdmin.from("redirect_settings").upsert(row);
-    if (error) {
-      console.error(error);
-      return { ok: false as const, error: `Couldn't save: ${error.message}` };
-    }
-    return {
-      ok: true as const,
-      url,
-      title,
       titleOverride: data.titleOverride,
-      favicon,
       locked: data.lock,
-      updatedAt: row.updated_at,
+      updatedAt: new Date().toISOString(),
     };
+    try {
+      await store.writeSettings(next);
+    } catch (e) {
+      console.error(e);
+      return { ok: false as const, error: `Couldn't save: ${reason(e)}` };
+    }
+    return { ok: true as const, ...next, updatedAt: next.updatedAt };
   });
 
 export const unlockRedirect = createServerFn({ method: "POST" }).handler(async () => {
   if (!(await isAdmin())) return { ok: false as const, error: "Session expired. Log in again." };
   try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("redirect_settings")
-      .update({ locked: false, updated_at: new Date().toISOString() })
-      .eq("id", 1);
-    if (error) throw new Error(error.message);
+    const store = await import("./redirect-store.server");
+    const current = await store.readSettings();
+    await store.writeSettings({ ...current, locked: false, updatedAt: new Date().toISOString() });
     return { ok: true as const };
   } catch (e) {
     console.error(e);
