@@ -4,4 +4,7 @@
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
+  "kv_namespaces": [
+    { "binding": "REDIRECT_KV", "id": "571392c0b49c4e8099a20b54549a8973" }
+  ],
 }
