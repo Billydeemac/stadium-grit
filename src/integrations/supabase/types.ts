@@ -14,7 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      redirect_settings: {
+        Row: {
+          id: number
+          url: string
+          title: string
+          title_override: string
+          favicon: string
+          locked: boolean
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          url?: string
+          title?: string
+          title_override?: string
+          favicon?: string
+          locked?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          url?: string
+          title?: string
+          title_override?: string
+          favicon?: string
+          locked?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
