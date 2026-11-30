@@ -12,4 +12,8 @@ export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
   },
+  vite: {
+    // Provided by the Workers runtime (used for the /redirect KV storage).
+    build: { rollupOptions: { external: ["cloudflare:workers"] } },
+  },
 });
