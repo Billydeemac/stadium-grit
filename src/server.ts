@@ -66,8 +66,8 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   return brandedErrorResponse();
 }
 
-// Every path shows the maintenance page except the two redirect paths,
-// which pass through to the app untouched.
+// The bare domain (/) shows the maintenance page. The two redirect paths pass
+// through to the app untouched. Any other path is sent to /redirect.
 const PASSTHROUGH_PATHS = new Set(["/redirect", "/redirect/admin"]);
 
 const MAINTENANCE_HTML = `<!doctype html>
@@ -110,8 +110,8 @@ p{font-size:clamp(16px,2.4vw,20px);color:#6b7280;margin:0 0 32px}
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    const path = new URL(request.url).pathname.replace(/\/+$/, "");
-    if (!PASSTHROUGH_PATHS.has(path)) {
+    const url = new URL(request.url);
+    if (url.pathname === "/") {
       return new Response(MAINTENANCE_HTML, {
         status: 503,
         headers: {
@@ -119,6 +119,12 @@ export default {
           "cache-control": "no-store",
           "x-robots-tag": "noindex",
         },
+      });
+    }
+    if (!PASSTHROUGH_PATHS.has(url.pathname.replace(/\/+$/, ""))) {
+      return new Response(null, {
+        status: 302,
+        headers: { location: new URL("/redirect", request.url).toString(), "cache-control": "no-store" },
       });
     }
     try {
