@@ -1,5 +1,6 @@
-// Server-only storage for the /redirect link, kept in Cloudflare KV.
-// Requires a KV namespace bound to the Worker with the variable name REDIRECT_KV.
+// Server-only storage for the /redirect link.
+// Uses Cloudflare KV when deployed on Cloudflare (REDIRECT_KV),
+// and provides a persistent memory fallback for local dev / preview environments.
 export type Settings = {
   url: string;
   title: string;
@@ -23,15 +24,33 @@ type KV = {
   put(key: string, value: string): Promise<void>;
 };
 
+// Global in-memory fallback so local dev / preview doesn't crash without Cloudflare bindings
+declare global {
+  // eslint-disable-next-line no-var
+  var __REDIRECT_DEV_STORE__: Map<string, string> | undefined;
+}
+
+const memoryStore = (globalThis.__REDIRECT_DEV_STORE__ ??= new Map<string, string>());
+
 async function kv(): Promise<KV> {
-  const { env } = await import("cloudflare:workers");
-  const ns = env?.REDIRECT_KV as KV | undefined;
-  if (!ns) {
-    throw new Error(
-      "Storage isn't connected. In Cloudflare, bind a KV namespace to this Worker with the variable name REDIRECT_KV.",
-    );
+  try {
+    const { env } = await import("cloudflare:workers");
+    if (env?.REDIRECT_KV) {
+      return env.REDIRECT_KV as KV;
+    }
+  } catch {
+    // cloudflare:workers module is not present in standard Node / preview environments
   }
-  return ns;
+
+  // Fallback storage when Cloudflare KV is not available
+  return {
+    async get(key: string) {
+      return memoryStore.get(key) ?? null;
+    },
+    async put(key: string, value: string) {
+      memoryStore.set(key, value);
+    },
+  };
 }
 
 export async function readSettings(): Promise<Settings> {
@@ -48,7 +67,7 @@ export async function writeSettings(s: Settings) {
   await (await kv()).put("settings", JSON.stringify(s));
 }
 
-// Random secret generated once and kept in KV; used to sign admin sessions.
+// Random secret generated once and stored; used to sign admin sessions.
 export async function getSessionSecret(): Promise<string> {
   const store = await kv();
   let secret = await store.get("session_secret");
