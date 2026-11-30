@@ -238,3 +238,13 @@
   .distress::before { display: none; }
   html, body { cursor: auto; }
 }
+
+/* Admin pages use the normal cursor (the site-wide custom cursor is hidden). */
+.admin-page,
+.admin-page * {
+  cursor: auto;
+}
+.admin-page button,
+.admin-page a {
+  cursor: pointer;
+}
