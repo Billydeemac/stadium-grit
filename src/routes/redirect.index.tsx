@@ -10,14 +10,29 @@ export const Route = createFileRoute("/redirect/")({
   server: {
     handlers: {
       GET: async () => {
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data } = await supabaseAdmin
-          .from("redirect_settings")
-          .select("url, title, title_override, favicon")
-          .eq("id", 1)
-          .maybeSingle();
-
         const base = { "cache-control": "no-store", "x-robots-tag": "noindex" };
+        let data: {
+          url: string;
+          title: string;
+          title_override: string;
+          favicon: string;
+        } | null = null;
+        try {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const res = await supabaseAdmin
+            .from("redirect_settings")
+            .select("url, title, title_override, favicon")
+            .eq("id", 1)
+            .maybeSingle();
+          if (res.error) throw new Error(res.error.message);
+          data = res.data;
+        } catch (e) {
+          console.error(e);
+          return new Response("Temporarily unavailable.", {
+            status: 503,
+            headers: { ...base, "content-type": "text/plain; charset=utf-8" },
+          });
+        }
         if (!data?.url) {
           return new Response("No destination has been set yet.", {
             status: 404,
