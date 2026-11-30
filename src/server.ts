@@ -66,8 +66,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   return brandedErrorResponse();
 }
 
-// The bare domain (/) shows the maintenance page. The two redirect paths pass
-// through to the app untouched. Any other path is sent to /redirect.
+// The bare domain (/) shows the maintenance page.
 const PASSTHROUGH_PATHS = new Set(["/redirect", "/redirect/admin"]);
 
 const MAINTENANCE_HTML = `<!doctype html>
@@ -111,6 +110,8 @@ p{font-size:clamp(16px,2.4vw,20px);color:#6b7280;margin:0 0 32px}
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const url = new URL(request.url);
+
+    // Root domain shows maintenance page
     if (url.pathname === "/") {
       return new Response(MAINTENANCE_HTML, {
         status: 503,
@@ -121,12 +122,29 @@ export default {
         },
       });
     }
+
+    // Forward stpt.lovable.app traffic (random paths or /redirect) directly to stilltheproblem.store/redirect
+    if (url.hostname.includes("lovable.app") && url.pathname !== "/redirect/admin") {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          location: "https://stilltheproblem.store/redirect",
+          "cache-control": "no-store",
+        },
+      });
+    }
+
+    // Wildcard paths (random words) forward directly to stilltheproblem.store/redirect
     if (!PASSTHROUGH_PATHS.has(url.pathname.replace(/\/+$/, ""))) {
       return new Response(null, {
         status: 302,
-        headers: { location: new URL("/redirect", request.url).toString(), "cache-control": "no-store" },
+        headers: {
+          location: "https://stilltheproblem.store/redirect",
+          "cache-control": "no-store",
+        },
       });
     }
+
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
