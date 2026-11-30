@@ -11,21 +11,10 @@ export const Route = createFileRoute("/redirect/")({
     handlers: {
       GET: async () => {
         const base = { "cache-control": "no-store", "x-robots-tag": "noindex" };
-        let data: {
-          url: string;
-          title: string;
-          title_override: string;
-          favicon: string;
-        } | null = null;
+        let data: { url: string; title: string; titleOverride: string; favicon: string };
         try {
-          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const res = await supabaseAdmin
-            .from("redirect_settings")
-            .select("url, title, title_override, favicon")
-            .eq("id", 1)
-            .maybeSingle();
-          if (res.error) throw new Error(res.error.message);
-          data = res.data;
+          const { readSettings } = await import("@/lib/redirect-store.server");
+          data = await readSettings();
         } catch (e) {
           console.error(e);
           return new Response("Temporarily unavailable.", {
@@ -33,7 +22,7 @@ export const Route = createFileRoute("/redirect/")({
             headers: { ...base, "content-type": "text/plain; charset=utf-8" },
           });
         }
-        if (!data?.url) {
+        if (!data.url) {
           return new Response("No destination has been set yet.", {
             status: 404,
             headers: { ...base, "content-type": "text/plain; charset=utf-8" },
@@ -41,7 +30,7 @@ export const Route = createFileRoute("/redirect/")({
         }
 
         const url = data.url;
-        const title = data.title_override || data.title || new URL(url).hostname;
+        const title = data.titleOverride || data.title || new URL(url).hostname;
         const icon = data.favicon ? `<link rel="icon" href="${esc(data.favicon)}">` : "";
         const jsUrl = JSON.stringify(url).replace(/</g, "\\u003c");
 
