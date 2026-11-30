@@ -22,9 +22,10 @@ function toHex(buf: ArrayBuffer) {
 }
 
 async function sign(payload: string) {
-  // Key mixes the server-only service key with the password, so changing the
+  // Key mixes a random server-side secret (stored in KV) with the password, so changing the
   // password immediately invalidates every existing session.
-  const secret = `${process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "no-service-key"}:${creds().password}`;
+  const { getSessionSecret } = await import("./redirect-store.server");
+  const secret = `${await getSessionSecret()}:${creds().password}`;
   const key = await crypto.subtle.importKey(
     "raw",
     enc.encode(secret),
