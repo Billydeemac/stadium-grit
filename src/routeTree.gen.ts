@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RedirectIndexRouteImport } from './routes/redirect.index'
+import { Route as RedirectAdminRouteImport } from './routes/redirect.admin'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RedirectIndexRoute = RedirectIndexRouteImport.update({
+  id: '/redirect/',
+  path: '/redirect/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedirectAdminRoute = RedirectAdminRouteImport.update({
+  id: '/redirect/admin',
+  path: '/redirect/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/redirect/admin': typeof RedirectAdminRoute
+  '/redirect/': typeof RedirectIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/redirect/admin': typeof RedirectAdminRoute
+  '/redirect': typeof RedirectIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/redirect/admin': typeof RedirectAdminRoute
+  '/redirect/': typeof RedirectIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/redirect/admin' | '/redirect/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/redirect/admin' | '/redirect'
+  id: '__root__' | '/' | '/redirect/admin' | '/redirect/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RedirectAdminRoute: typeof RedirectAdminRoute
+  RedirectIndexRoute: typeof RedirectIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/redirect/': {
+      id: '/redirect/'
+      path: '/redirect'
+      fullPath: '/redirect/'
+      preLoaderRoute: typeof RedirectIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redirect/admin': {
+      id: '/redirect/admin'
+      path: '/redirect/admin'
+      fullPath: '/redirect/admin'
+      preLoaderRoute: typeof RedirectAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RedirectAdminRoute: RedirectAdminRoute,
+  RedirectIndexRoute: RedirectIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
