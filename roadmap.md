@@ -1,0 +1,3 @@
+- [ ] Show a standard 404 on every site page except `/redirect`.
+- [ ] Add a protected, persistent redirect-link editor for one administrator.
+- [ ] Verify the redirect flow and current preview/build diagnostics.
