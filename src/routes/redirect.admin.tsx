@@ -142,7 +142,7 @@ function Editor(props: EditorProps) {
     <div className="space-y-6">
       {props.problem && (
         <div className="border border-destructive p-4 text-sm">
-          <p className="font-bold text-destructive">The database isn't reachable</p>
+          <p className="font-bold text-destructive">Storage isn't set up</p>
           <p className="mt-1 break-words">{props.problem}</p>
           <p className="mt-2 text-xs text-muted-foreground">
             Send this message to whoever is fixing the site. Saving won't work until it's gone.
