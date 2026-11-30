@@ -89,6 +89,7 @@ type EditorProps = {
   favicon: string;
   locked: boolean;
   updatedAt: string | null;
+  problem: string;
 };
 
 function Editor(props: EditorProps) {
@@ -112,6 +113,7 @@ function Editor(props: EditorProps) {
       return setError(res.error);
     }
     setLive({
+      problem: "",
       url: res.url,
       title: res.title,
       titleOverride: res.titleOverride,
@@ -138,6 +140,15 @@ function Editor(props: EditorProps) {
 
   return (
     <div className="space-y-6">
+      {props.problem && (
+        <div className="border border-destructive p-4 text-sm">
+          <p className="font-bold text-destructive">The database isn't reachable</p>
+          <p className="mt-1 break-words">{props.problem}</p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Send this message to whoever is fixing the site. Saving won't work until it's gone.
+          </p>
+        </div>
+      )}
       <div className="border border-border p-4">
         <p className="text-sm">
           {live.locked ? (
