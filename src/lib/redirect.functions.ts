@@ -7,23 +7,41 @@ async function isAdmin() {
   return verifySessionToken(getCookie(SESSION_COOKIE));
 }
 
+const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
 export const getAdminState = createServerFn({ method: "GET" }).handler(async () => {
   if (!(await isAdmin())) return { authed: false as const };
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin
-    .from("redirect_settings")
-    .select("url, title, title_override, favicon, locked, updated_at")
-    .eq("id", 1)
-    .maybeSingle();
-  return {
+  const empty = {
     authed: true as const,
-    url: data?.url ?? "",
-    title: data?.title ?? "",
-    titleOverride: data?.title_override ?? "",
-    favicon: data?.favicon ?? "",
-    locked: data?.locked ?? false,
-    updatedAt: data?.updated_at ?? null,
+    url: "",
+    title: "",
+    titleOverride: "",
+    favicon: "",
+    locked: false,
+    updatedAt: null as string | null,
+    problem: "",
   };
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("redirect_settings")
+      .select("url, title, title_override, favicon, locked, updated_at")
+      .eq("id", 1)
+      .maybeSingle();
+    if (error) return { ...empty, problem: error.message };
+    return {
+      ...empty,
+      url: data?.url ?? "",
+      title: data?.title ?? "",
+      titleOverride: data?.title_override ?? "",
+      favicon: data?.favicon ?? "",
+      locked: data?.locked ?? false,
+      updatedAt: data?.updated_at ?? null,
+    };
+  } catch (e) {
+    console.error(e);
+    return { ...empty, problem: reason(e) };
+  }
 });
 
 export const adminLogin = createServerFn({ method: "POST" })
@@ -60,13 +78,16 @@ export const saveRedirectLink = createServerFn({ method: "POST" })
   .validator(saveSchema)
   .handler(async ({ data }) => {
     if (!(await isAdmin())) return { ok: false as const, error: "Session expired. Log in again." };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: current } = await supabaseAdmin
-      .from("redirect_settings")
-      .select("locked")
-      .eq("id", 1)
-      .maybeSingle();
+    let supabaseAdmin: typeof import("@/integrations/supabase/client.server").supabaseAdmin;
+    let current: { locked: boolean } | null = null;
+    try {
+      ({ supabaseAdmin } = await import("@/integrations/supabase/client.server"));
+      const r = await supabaseAdmin.from("redirect_settings").select("locked").eq("id", 1).maybeSingle();
+      current = r.data;
+    } catch (e) {
+      console.error(e);
+      return { ok: false as const, error: `Database problem: ${reason(e)}` };
+    }
     if (current?.locked) {
       return { ok: false as const, error: "The link is locked. Unlock it before changing it." };
     }
@@ -106,7 +127,7 @@ export const saveRedirectLink = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.from("redirect_settings").upsert(row);
     if (error) {
       console.error(error);
-      return { ok: false as const, error: "Couldn't save. Have both database migrations been applied?" };
+      return { ok: false as const, error: `Couldn't save: ${error.message}` };
     }
     return {
       ok: true as const,
@@ -121,14 +142,16 @@ export const saveRedirectLink = createServerFn({ method: "POST" })
 
 export const unlockRedirect = createServerFn({ method: "POST" }).handler(async () => {
   if (!(await isAdmin())) return { ok: false as const, error: "Session expired. Log in again." };
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { error } = await supabaseAdmin
-    .from("redirect_settings")
-    .update({ locked: false, updated_at: new Date().toISOString() })
-    .eq("id", 1);
-  if (error) {
-    console.error(error);
-    return { ok: false as const, error: "Couldn't unlock." };
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("redirect_settings")
+      .update({ locked: false, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  } catch (e) {
+    console.error(e);
+    return { ok: false as const, error: `Couldn't unlock: ${reason(e)}` };
   }
-  return { ok: true as const };
 });
