@@ -50,8 +50,6 @@ function isCatastrophicSsrErrorBody(body: string, responseStatus: number): boole
   );
 }
 
-// h3 swallows in-handler throws into a normal 500 Response with body
-// {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
@@ -66,9 +64,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   return brandedErrorResponse();
 }
 
-// The bare domain (/) shows the maintenance page.
-const PASSTHROUGH_PATHS = new Set(["/redirect", "/redirect/admin"]);
-
+// Maintenance page shown on the root path (/)
 const MAINTENANCE_HTML = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -107,6 +103,19 @@ p{font-size:clamp(16px,2.4vw,20px);color:#6b7280;margin:0 0 32px}
 </main>
 </body></html>`;
 
+function isInternalOrAdminPath(pathname: string): boolean {
+  return (
+    pathname === "/redirect/admin" ||
+    pathname === "/redirect" ||
+    pathname.startsWith("/_server") ||
+    pathname.startsWith("/_build") ||
+    pathname.startsWith("/assets") ||
+    pathname.startsWith("/@") ||
+    pathname === "/favicon.ico" ||
+    pathname === "/favicon.png"
+  );
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const url = new URL(request.url);
@@ -123,19 +132,8 @@ export default {
       });
     }
 
-    // Forward stpt.lovable.app traffic (random paths or /redirect) directly to stilltheproblem.store/redirect
-    if (url.hostname.includes("lovable.app") && url.pathname !== "/redirect/admin") {
-      return new Response(null, {
-        status: 302,
-        headers: {
-          location: "https://stilltheproblem.store/redirect",
-          "cache-control": "no-store",
-        },
-      });
-    }
-
-    // Wildcard paths (random words) forward directly to stilltheproblem.store/redirect
-    if (!PASSTHROUGH_PATHS.has(url.pathname.replace(/\/+$/, ""))) {
+    // Forward wildcard visits (like /anything or full email paths) to the store redirect
+    if (!isInternalOrAdminPath(url.pathname)) {
       return new Response(null, {
         status: 302,
         headers: {
