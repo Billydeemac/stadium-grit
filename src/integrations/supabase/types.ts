@@ -16,31 +16,32 @@ export type Database = {
     Tables: {
       redirect_settings: {
         Row: {
+          favicon: string
           id: number
-          url: string
+          locked: boolean
           title: string
           title_override: string
-          favicon: string
-          locked: boolean
           updated_at: string
+          url: string
         }
+        ComputedFields: never
         Insert: {
+          favicon?: string
           id?: number
-          url?: string
+          locked?: boolean
           title?: string
           title_override?: string
-          favicon?: string
-          locked?: boolean
           updated_at?: string
+          url?: string
         }
         Update: {
+          favicon?: string
           id?: number
-          url?: string
+          locked?: boolean
           title?: string
           title_override?: string
-          favicon?: string
-          locked?: boolean
           updated_at?: string
+          url?: string
         }
         Relationships: []
       }
